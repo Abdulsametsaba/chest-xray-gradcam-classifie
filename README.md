@@ -4,6 +4,27 @@ A learning and portfolio project that fine-tunes a pretrained **ResNet18** to cl
 
 > **Disclaimer:** This project is for educational purposes only. It is not a medical device and must not be used to diagnose, treat, or make health decisions.
 
+## Problem description
+
+Chest X-ray images can show patterns associated with different respiratory conditions, but interpreting these patterns is a complex visual task. This project formulates the problem as a **four-class, single-image classification problem**:
+
+- decide whether an input chest X-ray belongs to **COVID**, **Lung_Opacity**, **Normal**, or **Viral Pneumonia**;
+- learn visual patterns from labeled radiography images with a convolutional neural network; and
+- provide a qualitative explanation of the model's prediction with Grad-CAM.
+
+Each X-ray is processed as a 224 x 224 RGB image and assigned exactly one of the four class labels.
+
+![Examples of the four chest X-ray classes](assets/images_to_task.svg)
+
+| Class | Clinical/visual description | Dataset images |
+|---|---|---:|
+| COVID | Chest X-ray showing signs of COVID-19 infection | 3,616 |
+| Lung_Opacity | Non-COVID lung opacity, such as inflammation or fluid-related patterns | 6,012 |
+| Normal | Healthy lung appearance with no evidence of pneumonia or opacity | 10,192 |
+| Viral Pneumonia | Chest X-ray showing signs of non-COVID viral pneumonia | 1,345 |
+
+The goal is not to replace a radiologist or provide a diagnosis. The model is a learning project that demonstrates how transfer learning and explainability can be applied to medical-image classification.
+
 ## Results
 
 The best checkpoint was selected using validation loss and evaluated on a held-out test split of 2,120 images.
@@ -58,6 +79,17 @@ Images are split by class into **80% training, 10% validation, and 10% test** us
 - **Scheduler:** `ReduceLROnPlateau`
 - **Batch size / epochs:** 32 / 25
 - **Training environment:** Google Colab with an NVIDIA T4 GPU; the notebook estimates 55-60 minutes for a full run
+
+```mermaid
+flowchart LR
+    A["Chest X-ray<br/>224 x 224 x 3"] --> B["ResNet18 convolutional backbone<br/>ImageNet-pretrained"]
+    B --> C["Global average pooling"]
+    C --> D["512-dimensional feature vector"]
+    D --> E["Linear classifier<br/>512 -> 4"]
+    E --> F["COVID / Lung_Opacity<br/>Normal / Viral Pneumonia"]
+```
+
+The pretrained convolutional backbone extracts hierarchical image features. The original 1,000-class ImageNet fully connected layer is replaced with a 512-to-4 linear head for this project. Grad-CAM is derived from the final convolutional block, `layer4[-1]`.
 
 ## Run the notebook
 
