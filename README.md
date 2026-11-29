@@ -1,4 +1,4 @@
-# Explainable COVID-19 Chest X-Ray Classifier
+# COVID-19 Chest X-Ray Classifier
 
 A learning and portfolio project that fine-tunes a pretrained **ResNet18** to classify chest X-ray images into four categories: **COVID**, **Lung_Opacity**, **Normal**, and **Viral Pneumonia**. The notebook also uses **Grad-CAM** to visualize image regions that contribute to predictions.
 
